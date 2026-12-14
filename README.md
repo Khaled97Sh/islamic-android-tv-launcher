@@ -27,7 +27,7 @@ Press **+** on the app rail to open the selector: toggle each widget, the ayah /
   every 6 hours, from an offline library large enough to go weeks without repeating). Optional ayah and dhikr cards. Smart chips for Friday (Surat al-Kahf) and the last third of the night.
 - **Hadith of the day, tafsir and Surat al-Kahf** (content partnership with [IslamHouse.com](https://islamiccontent.org)): a new hadith every day
   as a widget, and in the **+** list, under "القراءة والمصادر", readers for the hadith with its full explanation and lessons, the Tafsir
-  al-Muyassar of the ayah on screen, Surat al-Kahf (for Fridays; also opens from the Friday chip, with the recitation of Sheikh Ali al-Hudhaify from everyayah.com and the ayah being recited highlighted, about 14 MB downloaded once and then cached) and a sources screen. The hadith card, the ayah card and the Friday chip are focusable (Right from the app rail, Left to come back): OK opens the explanation, the tafsir or the surah. Everything is bundled in the APK (works offline),
+  al-Muyassar of the ayah on screen, Surat al-Kahf (for Fridays; also opens from the Friday chip, with the recitation of Sheikh Ali al-Hudhaify from everyayah.com bundled in the app, about 6 MB, and the ayah being recited highlighted) and a sources screen. The hadith card, the ayah card and the Friday chip are focusable (Right from the app rail, Left to come back): OK opens the explanation, the tafsir or the surah. Everything, including the recitation, is bundled in the APK (works with no internet),
   shown exactly as published with its source and version, and refreshed with `python3 -I tools/fetch_islamhouse.py` before each release.
 - **Azkar news bar** along the bottom (morning / evening schedule) and a rotating ayah.
 - **Photos**: bundled photos of historic mosques (no people), changing every 30 s with blurred "glass" panels. When the TV is on
@@ -204,6 +204,7 @@ please cite the source.
 
 - Photos: Wikimedia Commons, individual authors and licences in [`app/src/main/assets/bg/CREDITS.txt`](app/src/main/assets/bg/CREDITS.txt) (CC BY / CC BY-SA / CC0).
 - Hadiths with explanation and lessons: [HadeethEnc.com](https://hadeethenc.com) (IslamHouse.com team), bundled unchanged, free, with source and version shown.
+- Surat al-Kahf recitation: Sheikh Ali al-Hudhaify, [everyayah.com](https://everyayah.com), bundled.
 - Tafsir al-Muyassar and the Hafs text of Surat al-Kahf: King Fahd Glorious Qur'an Printing Complex, through [QuranEnc.com](https://quranenc.com). The Complex's Hafs font is **not** bundled (its licence needs written permission); the app uses Amiri Quran until that is agreed.
 - Quran text: [Tanzil Project](https://tanzil.net). Azkar: Hisn al-Muslim dataset, [rn0x/Adhkar-json](https://github.com/rn0x/Adhkar-json).
 - Fonts: IBM Plex Sans Arabic and Amiri Quran, SIL OFL 1.1 (`app/src/main/assets/licenses/`).

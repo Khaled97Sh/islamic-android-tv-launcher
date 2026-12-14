@@ -111,19 +111,18 @@ fun KahfPlayer(kahf: KahfText, onClose: () -> Unit) {
     // The audio loop: play the current ayah, then move to the next one when it ends.
     LaunchedEffect(cur, playing) {
         if (!playing) { runCatching { if (mp.isPlaying) mp.pause() }; return@LaunchedEffect }
-        status = "جارٍ التحميل…"
-        val f = audio.ensure(cur + 1)
-        if (f == null) { status = "تعذّر تحميل الصوت، تحقّق من الإنترنت. النص يعمل بدونه"; playing = false; return@LaunchedEffect }
-        if (am.requestAudioFocus(focusReq) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { status = "الصوت مشغول بتطبيق آخر"; playing = false; return@LaunchedEffect }
-        launch { audio.ensure(cur + 2); audio.ensure(cur + 3) }   // the next ayat are fetched while this one plays
+        val afd = audio.open(cur + 1)
+        if (afd == null) { status = "ملف الصوت غير موجود"; playing = false; return@LaunchedEffect }
+        if (am.requestAudioFocus(focusReq) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { afd.close(); status = "الصوت مشغول بتطبيق آخر"; playing = false; return@LaunchedEffect }
         val finished = suspendCancellableCoroutine<Boolean> { k ->
             runCatching {
-                mp.reset(); mp.setDataSource(f.path); mp.setOnCompletionListener { if (k.isActive) k.resume(true) }
+                mp.reset(); mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length); mp.setOnCompletionListener { if (k.isActive) k.resume(true) }
                 mp.setOnErrorListener { _, _, _ -> if (k.isActive) k.resume(false); true }
-                mp.prepare(); mp.start(); status = ""
+                mp.prepare(); mp.start()
             }.onFailure { if (k.isActive) k.resume(false) }
             k.invokeOnCancellation { runCatching { mp.stop() } }
         }
+        afd.close()
         status = ""
         if (!finished) { status = "تعذّر تشغيل الصوت"; playing = false }
         else if (cur < ayat.size - 1) cur++
@@ -165,7 +164,7 @@ fun KahfPlayer(kahf: KahfText, onClose: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            BasicText("النص برواية حفص عن عاصم: $KFGQPC_NAME، عبر $QURANENC_NAME  ·  التلاوة: الشيخ علي الحذيفي، من everyayah.com",
+            BasicText("النص برواية حفص عن عاصم: $KFGQPC_NAME، عبر $QURANENC_NAME  ·  التلاوة: الشيخ علي الحذيفي (everyayah.com)",
                 style = TextStyle(fontFamily = UiFont, color = Gold.copy(alpha = 0.9f), fontSize = 12.sp, shadow = glow(6f)))
         }
     }

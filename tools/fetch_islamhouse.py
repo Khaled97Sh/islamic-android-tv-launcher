@@ -4,6 +4,7 @@
   HadeethEnc.com  -> app/src/main/assets/hadith.json        (hadith + full explanation + lessons, text untouched)
   QuranEnc.com    -> app/src/main/assets/tafsir_muyassar.json (Tafsir al-Muyassar for the ayat shown on the ayah card)
                   -> app/src/main/assets/kahf.json           (Surat al-Kahf, Hafs text, for the Friday reader)
+  everyayah.com   -> app/src/main/assets/kahf_audio/*.mp3    (Surat al-Kahf recitation, Sheikh Ali al-Hudhaify, 32 kbps, 110 files, about 7 MB; bundled so it works offline)
   Also adds "s" (sura), "a"/"b" (first/last ayah) to assets/ayat.json; the "t" text is never changed.
 
 Usage: python3 -I tools/fetch_islamhouse.py   (about 3 requests to HadeethEnc and 1 per sura to QuranEnc, with pauses)
@@ -60,5 +61,14 @@ def quran():
     (ASSETS / "tafsir_muyassar.json").write_text(json.dumps({"v": ver, "s": taf}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"tafsir_muyassar.json: {len(taf)} suras, kahf.json, QuranEnc version {ver}")
 
+def kahf_audio():
+    out = ASSETS / "kahf_audio"; out.mkdir(exist_ok=True)
+    for n in range(1, 111):
+        f = out / f"018{n:03d}.mp3"
+        if f.exists() and f.stat().st_size > 0: continue
+        time.sleep(0.5)
+        f.write_bytes(get(f"https://everyayah.com/data/Hudhaify_32kbps/018{n:03d}.mp3"))
+    print(f"kahf_audio: {len(list(out.glob('*.mp3')))} files, {sum(x.stat().st_size for x in out.glob('*.mp3')) / 1048576:.1f} MB")
+
 if __name__ == "__main__":
-    hadith(); quran()
+    hadith(); quran(); kahf_audio()
