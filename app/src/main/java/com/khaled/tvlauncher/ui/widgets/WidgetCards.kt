@@ -47,6 +47,7 @@ import com.khaled.tvlauncher.ui.theme.Soft
 import com.khaled.tvlauncher.ui.theme.TextSecondary
 import com.khaled.tvlauncher.ui.theme.UiFont
 import com.khaled.tvlauncher.ui.theme.glass
+import com.khaled.tvlauncher.ui.theme.pressable
 import com.khaled.tvlauncher.widgets.Roznama
 import com.khaled.tvlauncher.content.HADEETHENC_NAME
 import com.khaled.tvlauncher.widgets.WidgetContent
@@ -77,11 +78,13 @@ private val hijriLongFmt = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.for
  * 70%), so it can never touch the rail or the ayah card. [centered] puts it in the vertical middle of the area.
  */
 @Composable
-fun WidgetGrid(ids: List<String>, now: ZonedDateTime, content: WidgetContent, modifier: Modifier, centered: Boolean = false) {
+fun WidgetGrid(ids: List<String>, now: ZonedDateTime, content: WidgetContent, modifier: Modifier, centered: Boolean = false, enabled: Boolean = true, onOpen: (String) -> Unit = {}) {
     if (ids.isEmpty()) return
     WidgetFlow(modifier, centered) {
         ids.forEach { id ->
-            Box(Modifier.glass(radius = 22.dp, dark = 0.36f).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            // Only the card with new content behind it (the hadith: explanation and lessons) can be focused and opened with OK.
+            val opens = id == "hadith"
+            Box(Modifier.glass(radius = 22.dp, dark = 0.36f).then(if (opens) Modifier.pressable(enabled, 22.dp) { onOpen(id) } else Modifier).padding(horizontal = 12.dp, vertical = 8.dp)) {
                 // Reading widgets (prayer times, dua, sunnah) are set at fixed, hand-tuned sizes: they may only shrink to fit,
                 // never grow (growing made them too big for the eye with Plex Arabic). The others still grow to fill.
                 val fixedSize = id == "prayer_times" || id == "dua" || id == "sunnah" || id == "hadith" || id == "hadith"

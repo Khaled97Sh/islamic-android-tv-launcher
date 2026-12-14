@@ -104,11 +104,13 @@ fun readerPage(kind: ReaderKind, content: WidgetContent, ayah: Ayah, today: Loca
             ReaderBlock("الأحاديث وشرحها", "من موقع $HADEETHENC_NAME، جمعية خدمة المحتوى الإسلامي باللغات (IslamHouse.com). النص كما نُشر دون أي تغيير، والنسخة المرفقة ${content.hadith.version}."),
             ReaderBlock("التفسير الميسّر", "$KFGQPC_NAME، عبر $QURANENC_NAME. ${content.tafsir.version}."),
             ReaderBlock("نص سورة الكهف", "برواية حفص عن عاصم، من $KFGQPC_NAME، عبر $QURANENC_NAME. الآيات معروضة بخط Amiri Quran (رخصة OFL)، وسيُستعمل خط الحفص العثماني للمجمع عند الحصول على إذنه."),
+            ReaderBlock("تلاوة سورة الكهف", "الشيخ علي الحذيفي، من everyayah.com (الملفات نفسها التي يربط بها QuranEnc.com). تُحمَّل كل آية عند أول تشغيل وتُحفظ على الجهاز (نحو 14 ميغابايت للسورة كلها)."),
             ReaderBlock("صور الخلفية", "من ويكيميديا كومنز بتراخيصها، والقائمة الكاملة في ملف assets/bg/CREDITS.txt داخل المشروع."),
             ReaderBlock("التطبيق", "التلفاز الإسلامي: مجاني مفتوح المصدر، github.com/Khaled97Sh/islamic-android-tv-launcher"),
+            ReaderBlock("للمطوّرين", "خدمات IslamHouse.com للمطوّرين مجاناً: dev.islamiccontent.org"),
             ReaderBlock("شكر", "نشكر فريق IslamHouse.com و QuranEnc.com و HadeethEnc.com على إتاحة المحتوى للمطوّرين مجاناً، جزاهم الله خيراً. المحتوى المرفق يبقى مجانياً، ويُحدَّث مع كل إصدار."),
         ),
-        "dev.islamiccontent.org"
+        ""
     )
 }
 
@@ -149,8 +151,8 @@ fun ReaderScreen(page: ReaderPage, onClose: () -> Unit) {
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            BasicText(page.footer, style = TextStyle(fontFamily = UiFont, color = Gold.copy(alpha = 0.9f), fontSize = 14.sp, shadow = glow(6f)))
+            if (page.footer.isNotBlank()) Spacer(Modifier.height(10.dp))
+            if (page.footer.isNotBlank()) BasicText(page.footer, style = TextStyle(fontFamily = UiFont, color = Gold.copy(alpha = 0.9f), fontSize = 14.sp, shadow = glow(6f)))
         }
     }
 }

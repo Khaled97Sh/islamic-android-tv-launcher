@@ -99,6 +99,7 @@ import com.khaled.tvlauncher.ui.theme.TextSecondary
 import com.khaled.tvlauncher.ui.theme.UI_V2
 import com.khaled.tvlauncher.ui.theme.UiFont
 import com.khaled.tvlauncher.ui.theme.glass
+import com.khaled.tvlauncher.ui.theme.pressable
 import com.khaled.tvlauncher.ui.widgets.WidgetGrid
 import com.khaled.tvlauncher.weather.Weather
 import com.khaled.tvlauncher.azan.AZAN_ALERT
@@ -133,6 +134,8 @@ fun HomeScreen(vm: HomeViewModel) {
     val bg by vm.bg.collectAsStateWithLifecycle()
     val picker by vm.picker.collectAsStateWithLifecycle()
     val reader by vm.reader.collectAsStateWithLifecycle()
+    val kahfOpen by vm.kahf.collectAsStateWithLifecycle()
+    val overlayOpen = picker != null || reader != null || kahfOpen
     val checked by vm.checked.collectAsStateWithLifecycle()
     val widgetIds by vm.widgets.collectAsStateWithLifecycle()
     val bottomHidden by vm.bottomHidden.collectAsStateWithLifecycle()
@@ -201,7 +204,7 @@ fun HomeScreen(vm: HomeViewModel) {
                 ) {
                     TopBar(
                         now.format(timeFmt), now.format(ampmFmt), now.format(dateFmt) + " ، " + now.format(hijriFmt), weather, chips,
-                        Modifier.fillMaxWidth()
+                        Modifier.fillMaxWidth(), !overlayOpen, vm::openKahf
                     )
 
                     Box(Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp, end = 104.dp)) {   // end = the left side (RTL): rail edge 88 dp + 40 dp
@@ -211,7 +214,7 @@ fun HomeScreen(vm: HomeViewModel) {
                             widgetIds, now, vm.widgetContent,
                             Modifier.align(if (ticker == null) Alignment.CenterStart else Alignment.TopStart).fillMaxWidth()
                                 .then(if (ticker == null) Modifier.fillMaxHeight() else Modifier.fillMaxSize()),
-                            centered = ticker == null
+                            centered = ticker == null, enabled = !overlayOpen, onOpen = vm::openWidget
                         )
                     }
 
@@ -222,7 +225,7 @@ fun HomeScreen(vm: HomeViewModel) {
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         // Extra end (= left) padding keeps these cards clear of the app rail.
-                        if ("ayah" !in bottomHidden) TextCard(Modifier.padding(end = 72.dp)) {
+                        if ("ayah" !in bottomHidden) TextCard(Modifier.padding(end = 72.dp).pressable(!overlayOpen) { vm.openReader(ReaderKind.TAFSIR) }) {
                             BasicText(
                                 text = buildAnnotatedString {
                                     append("﴿ ${ayah.text} ﴾")
@@ -255,7 +258,7 @@ fun HomeScreen(vm: HomeViewModel) {
                 // Left: app card (declared last so it, and the focused name, draw above the bottom card).
                 run {
                     AppRail(
-                        apps, onLaunch = vm::launch, onAdd = vm::openPicker, pickerOpen = picker != null || reader != null,
+                        apps, onLaunch = vm::launch, onAdd = vm::openPicker, pickerOpen = overlayOpen,
                         first = ytTile, onYouTubeFocus = { railOnYt = it },
                         onRightFromYouTube = { if (YT_SUGGESTIONS_ENABLED && videos.isNotEmpty() && showPreview) { runCatching { previewReq.requestFocus() }.isSuccess } else false },
                         // The rail is laid out left-to-right internally, so its margin is "start" (= physical left).
@@ -278,10 +281,8 @@ fun HomeScreen(vm: HomeViewModel) {
                 }
 
                 picker?.let { AppPicker(it, checked, vm::toggleApp, widgetIds, vm::toggleWidget, bottomHidden, vm::toggleBottom, azanOn, vm::toggleAzan, vm::openReader, vm.now.value.dayOfWeek == java.time.DayOfWeek.FRIDAY, vm::closePicker) }
-                reader?.let { (kind, ayahNow) ->
-                    val page = remember(kind, ayahNow) { readerPage(kind, vm.widgetContent, ayahNow, now.toLocalDate()) }
-                    ReaderScreen(page, vm::closeReader)
-                }
+                reader?.let { ReaderScreen(it, vm::closeReader) }
+                if (kahfOpen) KahfPlayer(vm.widgetContent.kahf, vm::closeReader)
             }
             }
             }
@@ -304,7 +305,7 @@ private const val DESIGN_WIDTH_DP = 960f
 private fun plainLetters(t: String) = t.count { it.code !in 0x064B..0x065F && it.code != 0x0670 }
 
 @Composable
-private fun TopBar(time: String, ampm: String, date: String, weather: Weather?, chips: List<ChipInfo>, modifier: Modifier) {
+private fun TopBar(time: String, ampm: String, date: String, weather: Weather?, chips: List<ChipInfo>, modifier: Modifier, enabled: Boolean, onFridayChip: () -> Unit) {
     // Top-aligned: the clock and the chips both start exactly at the 24 dp top margin (centring pushed the chips lower).
     Row(modifier, verticalAlignment = Alignment.Top) {
         // Clock on the right (start in RTL); then the automatic chips; weather on the far left (end).
@@ -321,7 +322,7 @@ private fun TopBar(time: String, ampm: String, date: String, weather: Weather?, 
             }
             RawText(date, style = TextStyle(fontFamily = UiFont, color = TextSecondary, fontSize = if (UI_V2) 17.sp else 13.sp, shadow = glow()))
         }
-        chips.forEach { c -> TopChip(c); Spacer(Modifier.width(8.dp)) }
+        chips.forEach { c -> TopChip(c, if (c.id == "friday") Modifier.pressable(enabled, 16.dp) { onFridayChip() } else Modifier); Spacer(Modifier.width(8.dp)) }
         weather?.let { w ->
             TopCard {
                 RawText("${w.tempC}°", style = TextStyle(fontFamily = UiFont, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Light, shadow = glow(8f)))
@@ -337,17 +338,17 @@ private fun TopBar(time: String, ampm: String, date: String, weather: Weather?, 
 
 /** The weather card's frame, shared with the automatic chips so they are exactly the same size and look. */
 @Composable
-private fun TopCard(content: @Composable () -> Unit) {
+private fun TopCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Row(
-        Modifier.glass(radius = 16.dp, dark = 0.36f).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier.glass(radius = 16.dp, dark = 0.36f).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) { content() }
 }
 
 /** Friday / last-third chip: a big countdown (digits left-to-right) and two small lines, in the weather card's frame. */
 @Composable
-private fun TopChip(c: ChipInfo) {
-    TopCard {
+private fun TopChip(c: ChipInfo, modifier: Modifier = Modifier) {
+    TopCard(modifier) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             RawText(c.big, style = TextStyle(fontFamily = UiFont, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Light, shadow = glow(8f)), maxLines = 1)
         }
@@ -546,7 +547,7 @@ private fun AppPicker(
                 // Widgets first (few, and the newer feature), then the installed apps.
                 // The count covers every row under this header: the grid widgets plus the two bottom cards (ayah, zikr).
                 val shown = widgetIds.size + (BOTTOM_CARDS.size - bottomHidden.size)
-                item(key = "h_widgets") { SectionHeader("الأدوات على الشاشة  ($shown من ${MAX_WIDGETS + BOTTOM_CARDS.size})") }
+                item(key = "h_widgets") { SectionHeader("الأدوات: $shown على الشاشة من ${WIDGETS.size + BOTTOM_CARDS.size} متاحة  (الحد الأقصى $MAX_WIDGETS أدوات وبطاقتان)") }
                 itemsIndexed(WIDGETS, key = { _, w -> "w_" + w.id }) { i, w ->
                     val on = w.id in widgetIds
                     val full = !on && widgetIds.size >= MAX_WIDGETS
@@ -564,7 +565,7 @@ private fun AppPicker(
                 READERS.forEachIndexed { i, r ->
                     item(key = "r_$i") {
                         val sub = if (r.kind == ReaderKind.KAHF && isFriday) "اليوم الجمعة: من السنّة قراءتها" else r.def.subtitle
-                        WidgetPickerRow(WidgetDef(r.def.id, r.def.title, sub, r.def.icon), false, false, Modifier) { onOpenReader(r.kind) }
+                        WidgetPickerRow(WidgetDef(r.def.id, r.def.title, sub, r.def.icon), false, false, Modifier, opens = true) { onOpenReader(r.kind) }
                     }
                 }
                 item(key = "h_apps") { SectionHeader("التطبيقات في القائمة") }
@@ -667,7 +668,7 @@ private fun SectionHeader(text: String) {
 
 /** A widget row: icon tile (white icon on the same gold tile), title + one-line description, tick. Greyed out (still focusable) when the 4 slots are taken. */
 @Composable
-private fun WidgetPickerRow(w: WidgetDef, on: Boolean, full: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun WidgetPickerRow(w: WidgetDef, on: Boolean, full: Boolean, modifier: Modifier, opens: Boolean = false, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
     Row(
@@ -690,7 +691,12 @@ private fun WidgetPickerRow(w: WidgetDef, on: Boolean, full: Boolean, modifier: 
             BasicText(if (full) "الحد الأقصى $MAX_WIDGETS أدوات، أزل واحدة أولاً" else w.subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = TextStyle(fontFamily = UiFont, color = Soft.copy(alpha = if (full) 0.5f else 0.7f), fontSize = 12.sp))
         }
-        Box(
+        // [opens]: the row opens a reader instead of switching something on, so it shows an arrow, not a tick box.
+        if (opens) androidx.compose.foundation.Canvas(Modifier.size(28.dp)) {
+            val c = center; val r = size.minDimension * 0.28f; val sw = size.minDimension * 0.10f
+            drawLine(Color.White, Offset(c.x + r / 2, c.y - r), Offset(c.x - r / 2, c.y), strokeWidth = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawLine(Color.White, Offset(c.x - r / 2, c.y), Offset(c.x + r / 2, c.y + r), strokeWidth = sw, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        } else Box(
             Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(if (on) Gold.copy(alpha = 0.95f) else Color.White.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) { if (on) { if (UI_V2) TickIcon(Modifier.size(18.dp)) else BasicText("✓", style = TextStyle(fontFamily = UiFont, color = Color(0xFF1B1B1B), fontSize = 18.sp, fontWeight = FontWeight.Bold)) } }

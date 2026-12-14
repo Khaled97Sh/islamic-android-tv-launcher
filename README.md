@@ -27,7 +27,7 @@ Press **+** on the app rail to open the selector: toggle each widget, the ayah /
   every 6 hours, from an offline library large enough to go weeks without repeating). Optional ayah and dhikr cards. Smart chips for Friday (Surat al-Kahf) and the last third of the night.
 - **Hadith of the day, tafsir and Surat al-Kahf** (content partnership with [IslamHouse.com](https://islamiccontent.org)): a new hadith every day
   as a widget, and in the **+** list, under "القراءة والمصادر", readers for the hadith with its full explanation and lessons, the Tafsir
-  al-Muyassar of the ayah on screen, Surat al-Kahf (for Fridays) and a sources screen. Everything is bundled in the APK (works offline),
+  al-Muyassar of the ayah on screen, Surat al-Kahf (for Fridays; also opens from the Friday chip, with the recitation of Sheikh Ali al-Hudhaify from everyayah.com and the ayah being recited highlighted, about 14 MB downloaded once and then cached) and a sources screen. The hadith card, the ayah card and the Friday chip are focusable (Right from the app rail, Left to come back): OK opens the explanation, the tafsir or the surah. Everything is bundled in the APK (works offline),
   shown exactly as published with its source and version, and refreshed with `python3 -I tools/fetch_islamhouse.py` before each release.
 - **Azkar news bar** along the bottom (morning / evening schedule) and a rotating ayah.
 - **Photos**: bundled photos of historic mosques (no people), changing every 30 s with blurred "glass" panels. When the TV is on
