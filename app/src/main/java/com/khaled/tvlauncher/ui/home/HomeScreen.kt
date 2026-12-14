@@ -230,6 +230,7 @@ fun HomeScreen(vm: HomeViewModel) {
                                 text = buildAnnotatedString {
                                     append("﴿ ${ayah.text} ﴾")
                                     withStyle(SpanStyle(color = Gold, fontSize = 13.sp)) { append("   ${digits(ayah.ref)}") }
+                                    withStyle(SpanStyle(color = Soft.copy(alpha = 0.7f), fontSize = 10.sp)) { append("   اضغط لقراءة التفسير") }
                                 },
                                 modifier = Modifier.capLineBox(lineDp = 23.dp, fontSp = 17f * FACTOR_AMIRI_QURAN),
                                 style = TextStyle(

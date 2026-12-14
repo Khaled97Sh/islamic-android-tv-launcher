@@ -328,7 +328,10 @@ private fun HadithWidget(now: ZonedDateTime, content: WidgetContent) {
     val h = remember(now.toLocalDate()) { lib.forDate(now.toLocalDate()) } ?: return
     val size = if (h.text.count { it.code !in 0x064B..0x065F && it.code != 0x0670 } > 95) 12 else 13
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-        BasicText("حديث اليوم", style = txt(Gold, 12), maxLines = 1)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BasicText("حديث اليوم", style = txt(Gold, 12), maxLines = 1)
+            BasicText("   اضغط لقراءة الشرح", style = txt(TextSecondary, 10), maxLines = 1)
+        }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
             BasicText(h.text, style = txt(Color.White, size, line = (size * 1.45f).toInt()))
         }
