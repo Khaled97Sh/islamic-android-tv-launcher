@@ -18,6 +18,7 @@ val WIDGETS = listOf(
     WidgetDef("dua", "دعاء اليوم", "دعاء من حصن المسلم يتغيّر كل 6 ساعات", R.drawable.ic_w_dua),
     WidgetDef("asma", "أسماء الله الحسنى", "اسم جديد كل يوم", R.drawable.ic_w_asma),
     WidgetDef("sunnah", "سنّة اليوم", "حديث نبوي قصير يتغيّر كل 6 ساعات مع مصدره", R.drawable.ic_w_sunnah),
+    WidgetDef("hadith", "حديث اليوم", "حديث نبوي جديد كل يوم من HadeethEnc.com، وشرحه كاملاً من القائمة", R.drawable.ic_w_sunnah),
 )
 
 /** Which widgets are on the screen, in slot order (right to left, top row first). First run shows the first two. */

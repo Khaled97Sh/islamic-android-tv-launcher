@@ -255,6 +255,13 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closePicker() { _picker.value = null }
 
+    /** The reader that is open (hadith + explanation, tafsir of the ayah on screen, Surat al-Kahf, sources), with the ayah that was showing when it opened. */
+    private val _reader = MutableStateFlow<Pair<ReaderKind, Ayah>?>(null)
+    val reader: StateFlow<Pair<ReaderKind, Ayah>?> = _reader.asStateFlow()
+
+    fun openReader(kind: ReaderKind) { _picker.value = null; _reader.value = kind to _ayah.value }
+    fun closeReader() { _reader.value = null }
+
     fun toggleApp(pkg: String) {
         val cur = apps.extras().toMutableList()
         if (!cur.remove(pkg)) cur.add(pkg)

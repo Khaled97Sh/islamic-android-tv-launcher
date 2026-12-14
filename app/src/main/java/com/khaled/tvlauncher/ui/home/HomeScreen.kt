@@ -132,6 +132,7 @@ fun HomeScreen(vm: HomeViewModel) {
     val ticker by vm.ticker.collectAsStateWithLifecycle()
     val bg by vm.bg.collectAsStateWithLifecycle()
     val picker by vm.picker.collectAsStateWithLifecycle()
+    val reader by vm.reader.collectAsStateWithLifecycle()
     val checked by vm.checked.collectAsStateWithLifecycle()
     val widgetIds by vm.widgets.collectAsStateWithLifecycle()
     val bottomHidden by vm.bottomHidden.collectAsStateWithLifecycle()
@@ -254,7 +255,7 @@ fun HomeScreen(vm: HomeViewModel) {
                 // Left: app card (declared last so it, and the focused name, draw above the bottom card).
                 run {
                     AppRail(
-                        apps, onLaunch = vm::launch, onAdd = vm::openPicker, pickerOpen = picker != null,
+                        apps, onLaunch = vm::launch, onAdd = vm::openPicker, pickerOpen = picker != null || reader != null,
                         first = ytTile, onYouTubeFocus = { railOnYt = it },
                         onRightFromYouTube = { if (YT_SUGGESTIONS_ENABLED && videos.isNotEmpty() && showPreview) { runCatching { previewReq.requestFocus() }.isSuccess } else false },
                         // The rail is laid out left-to-right internally, so its margin is "start" (= physical left).
@@ -276,13 +277,25 @@ fun HomeScreen(vm: HomeViewModel) {
                     }
                 }
 
-                picker?.let { AppPicker(it, checked, vm::toggleApp, widgetIds, vm::toggleWidget, bottomHidden, vm::toggleBottom, azanOn, vm::toggleAzan, vm::closePicker) }
+                picker?.let { AppPicker(it, checked, vm::toggleApp, widgetIds, vm::toggleWidget, bottomHidden, vm::toggleBottom, azanOn, vm::toggleAzan, vm::openReader, vm.now.value.dayOfWeek == java.time.DayOfWeek.FRIDAY, vm::closePicker) }
+                reader?.let { (kind, ayahNow) ->
+                    val page = remember(kind, ayahNow) { readerPage(kind, vm.widgetContent, ayahNow, now.toLocalDate()) }
+                    ReaderScreen(page, vm::closeReader)
+                }
             }
             }
             }
         }
     }
 }
+
+private class ReaderRow(val kind: ReaderKind, val def: WidgetDef)
+private val READERS = listOf(
+    ReaderRow(ReaderKind.HADITH, WidgetDef("r_hadith", "حديث اليوم وشرحه", "الحديث كاملاً مع الشرح والفوائد (HadeethEnc.com)", com.khaled.tvlauncher.R.drawable.ic_w_sunnah)),
+    ReaderRow(ReaderKind.TAFSIR, WidgetDef("r_tafsir", "تفسير الآية الظاهرة", "التفسير الميسّر للآية الموجودة على الشاشة الآن", com.khaled.tvlauncher.R.drawable.ic_w_ayah)),
+    ReaderRow(ReaderKind.KAHF, WidgetDef("r_kahf", "سورة الكهف", "السورة كاملة، تُقرأ يوم الجمعة", com.khaled.tvlauncher.R.drawable.ic_w_ayah)),
+    ReaderRow(ReaderKind.SOURCES, WidgetDef("r_sources", "المصادر والشكر", "من أين جاء المحتوى ومن نشكر", com.khaled.tvlauncher.R.drawable.ic_w_asma)),
+)
 
 /** The screen width (in dp) the layout was designed for: this 55" TV shows 1920 px at 2x density = 960 dp. */
 private const val DESIGN_WIDTH_DP = 960f
@@ -512,7 +525,7 @@ private fun AppPicker(
     items: List<AppItem>, checked: Set<String>, onToggle: (String) -> Unit,
     widgetIds: List<String>, onToggleWidget: (String) -> Unit,
     bottomHidden: Set<String>, onToggleBottom: (String) -> Unit,
-    azanOn: Boolean, onToggleAzan: () -> Unit, onClose: () -> Unit
+    azanOn: Boolean, onToggleAzan: () -> Unit, onOpenReader: (ReaderKind) -> Unit, isFriday: Boolean, onClose: () -> Unit
 ) {
     BackHandler(onBack = onClose)
     val requester = remember { FocusRequester() }
@@ -546,6 +559,14 @@ private fun AppPicker(
                 // The azan alarm: a tick box like the widgets (not a widget, so it is not counted above).
                 item(key = "h_alerts") { SectionHeader("التنبيهات") }
                 item(key = "azan_alert") { WidgetPickerRow(AZAN_ALERT, azanOn, false, Modifier) { onToggleAzan() } }
+                // Readers: the full text behind the home cards (nothing is cut on the cards, these show it all).
+                item(key = "h_read") { SectionHeader("القراءة والمصادر") }
+                READERS.forEachIndexed { i, r ->
+                    item(key = "r_$i") {
+                        val sub = if (r.kind == ReaderKind.KAHF && isFriday) "اليوم الجمعة: من السنّة قراءتها" else r.def.subtitle
+                        WidgetPickerRow(WidgetDef(r.def.id, r.def.title, sub, r.def.icon), false, false, Modifier) { onOpenReader(r.kind) }
+                    }
+                }
                 item(key = "h_apps") { SectionHeader("التطبيقات في القائمة") }
                 itemsIndexed(items, key = { _, it -> it.packageName }) { _, app ->
                     PickerRow(app, app.locked || app.packageName in checked, Modifier) {

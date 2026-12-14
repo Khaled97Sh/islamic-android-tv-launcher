@@ -25,6 +25,10 @@ Press **+** on the app rail to open the selector: toggle each widget, the ayah /
   switches the whole adhan on or off.
 - **Widgets**: next prayer + countdown, all five prayers, Gregorian + Hijri date, names of Allah, sunnah and dua (a new one
   every 6 hours, from an offline library large enough to go weeks without repeating). Optional ayah and dhikr cards. Smart chips for Friday (Surat al-Kahf) and the last third of the night.
+- **Hadith of the day, tafsir and Surat al-Kahf** (content partnership with [IslamHouse.com](https://islamiccontent.org)): a new hadith every day
+  as a widget, and in the **+** list, under "القراءة والمصادر", readers for the hadith with its full explanation and lessons, the Tafsir
+  al-Muyassar of the ayah on screen, Surat al-Kahf (for Fridays) and a sources screen. Everything is bundled in the APK (works offline),
+  shown exactly as published with its source and version, and refreshed with `python3 -I tools/fetch_islamhouse.py` before each release.
 - **Azkar news bar** along the bottom (morning / evening schedule) and a rotating ayah.
 - **Photos**: bundled photos of historic mosques (no people), changing every 30 s with blurred "glass" panels. When the TV is on
   a home network the app also finds and downloads more **4K** mosque photos at run time, see
@@ -186,7 +190,7 @@ Prayer times, weather and schedules currently target **Damascus**. Other cities 
 - `app/src/main/java/com/khaled/tvlauncher/`: one package per feature: `time`, `prayer`, `azan`, `content`, `widgets`, `weather`,
   `youtube`, `apps`, and `ui/{home,widgets,background,theme}` (`ui/background` also holds the online-photo search, rules, network guard and downloader). See the layout in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - `gradle/libs.versions.toml`: all dependency and plugin versions (version catalog).
-- `app/src/main/assets/`: `ayat.json`, `azkar.json`, `duas.json`, `sunnah.json`, `asma.json`, background photos.
+- `app/src/main/assets/`: `ayat.json`, `hadith.json`, `tafsir_muyassar.json`, `kahf.json` (the last three come from `tools/fetch_islamhouse.py`), `azkar.json`, `duas.json`, `sunnah.json`, `asma.json`, background photos.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): how the pieces fit together.
 - `tools/build_content.py`: regenerates the ayat / azkar JSON from open datasets.
 
@@ -199,6 +203,8 @@ please cite the source.
 ## Credits
 
 - Photos: Wikimedia Commons, individual authors and licences in [`app/src/main/assets/bg/CREDITS.txt`](app/src/main/assets/bg/CREDITS.txt) (CC BY / CC BY-SA / CC0).
+- Hadiths with explanation and lessons: [HadeethEnc.com](https://hadeethenc.com) (IslamHouse.com team), bundled unchanged, free, with source and version shown.
+- Tafsir al-Muyassar and the Hafs text of Surat al-Kahf: King Fahd Glorious Qur'an Printing Complex, through [QuranEnc.com](https://quranenc.com). The Complex's Hafs font is **not** bundled (its licence needs written permission); the app uses Amiri Quran until that is agreed.
 - Quran text: [Tanzil Project](https://tanzil.net). Azkar: Hisn al-Muslim dataset, [rn0x/Adhkar-json](https://github.com/rn0x/Adhkar-json).
 - Fonts: IBM Plex Sans Arabic and Amiri Quran, SIL OFL 1.1 (`app/src/main/assets/licenses/`).
 - Prayer timetable: the Umayyad Mosque (Damascus) published timetable on [Mawaqit](https://mawaqit.net).

@@ -48,6 +48,7 @@ import com.khaled.tvlauncher.ui.theme.TextSecondary
 import com.khaled.tvlauncher.ui.theme.UiFont
 import com.khaled.tvlauncher.ui.theme.glass
 import com.khaled.tvlauncher.widgets.Roznama
+import com.khaled.tvlauncher.content.HADEETHENC_NAME
 import com.khaled.tvlauncher.widgets.WidgetContent
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -83,8 +84,8 @@ fun WidgetGrid(ids: List<String>, now: ZonedDateTime, content: WidgetContent, mo
             Box(Modifier.glass(radius = 22.dp, dark = 0.36f).padding(horizontal = 12.dp, vertical = 8.dp)) {
                 // Reading widgets (prayer times, dua, sunnah) are set at fixed, hand-tuned sizes: they may only shrink to fit,
                 // never grow (growing made them too big for the eye with Plex Arabic). The others still grow to fill.
-                val fixedSize = id == "prayer_times" || id == "dua" || id == "sunnah"
-                FitBox(Modifier.fillMaxSize(), maxFit = if (fixedSize) 1f else MAX_FIT, fill = id == "dua" || id == "sunnah") { WidgetBody(id, now, content) }
+                val fixedSize = id == "prayer_times" || id == "dua" || id == "sunnah" || id == "hadith" || id == "hadith"
+                FitBox(Modifier.fillMaxSize(), maxFit = if (fixedSize) 1f else MAX_FIT, fill = id == "dua" || id == "sunnah" || id == "hadith") { WidgetBody(id, now, content) }
             }
         }
     }
@@ -164,6 +165,7 @@ private fun WidgetBody(id: String, now: ZonedDateTime, content: WidgetContent) =
     "dua" -> DuaWidget(now, content)
     "asma" -> AsmaWidget(now, content)
     "sunnah" -> SunnahWidget(now, content)
+    "hadith" -> HadithWidget(now, content)
     else -> Unit
 }
 
@@ -311,5 +313,22 @@ private fun SunnahWidget(now: ZonedDateTime, content: WidgetContent) {
             BasicText("\u00ab ${h.text} \u00bb", style = txt(Color.White, size, line = (size * 1.5f).toInt()))
         }
         Label(h.source)
+    }
+}
+
+// ---------- 7. hadith of the day (HadeethEnc.com) ----------
+
+/** One hadith a day, shown exactly as published with its source and the version of the bundled copy (IslamHouse's conditions). The explanation is in the reader (picker list). */
+@Composable
+private fun HadithWidget(now: ZonedDateTime, content: WidgetContent) {
+    val lib = content.hadith
+    val h = remember(now.toLocalDate()) { lib.forDate(now.toLocalDate()) } ?: return
+    val size = if (h.text.count { it.code !in 0x064B..0x065F && it.code != 0x0670 } > 95) 12 else 13
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+        BasicText("حديث اليوم", style = txt(Gold, 12), maxLines = 1)
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+            BasicText(h.text, style = txt(Color.White, size, line = (size * 1.45f).toInt()))
+        }
+        Label("المصدر: $HADEETHENC_NAME · ${lib.version}")
     }
 }
