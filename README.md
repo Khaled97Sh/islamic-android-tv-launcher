@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/branding/app-icon.png" width="160" alt="Islamic Tv Launcher icon"></p>
+
 # Islamic Android TV Launcher
 
 A calm, Arabic-first home screen for Android TV / Google TV. It replaces the stock launcher with a "liquid glass" dashboard
@@ -36,7 +38,10 @@ Press **+** on the app rail to open the selector: toggle each widget, the ayah /
 - **App rail** on the left: YouTube, Settings and your own picks. The **+** tile opens a list where you switch widgets on or off and add apps.
 - **Trusted clock**: TVs without a battery-backed clock show a wrong date after an offline boot; the launcher keeps correct time
   (and correct prayer days) anyway, then follows the network clock again as soon as it is available.
-- **App name and icon**: "Islamic Tv Launcher" (Arabic: "التلفاز الإسلامي"), a flat mosque-inside-a-TV icon and TV banner.
+- **App name and icon**: "Islamic Tv Launcher" (Arabic: "التلفاز الإسلامي"). The icon puts the Kaaba and the Green Dome of the
+  Prophet's Mosque inside a gold TV frame whose stand forms a "K"; it is rebuilt with `python3 -I tools/build_icon.py`.
+
+![TV banner](docs/branding/banner.png)
 - Fonts: IBM Plex Sans Arabic and Amiri Quran.
 
 ## Online background photos
@@ -199,6 +204,17 @@ Prayer times, weather and schedules currently target **Damascus**. Other cities 
 Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). `main` is protected: every change goes through a PR
 that the maintainer reviews before merge. Corrections to Arabic text (ayat, azkar, duas, hadith) are especially valued,
 please cite the source.
+
+## What's new (1.0.3)
+
+- Hadith of the day widget (HadeethEnc.com) with a full-screen reader: explanation, lessons, grade and source.
+- Tafsir al-Muyassar of the ayah on screen: press OK on the ayah card.
+- Surat al-Kahf reader with the recitation of Sheikh Ali al-Hudhaify bundled; the ayah being recited is highlighted and
+  the page follows it. Opens from the Friday chip or the **+** list.
+- Sources screen listing every content provider, version and licence.
+- Focusable cards: Right from the app rail to the cards, Left to come back; small "press to read" hints on the cards.
+- Everything works with no internet (all new content and audio are inside the APK).
+- New app icon and TV banner.
 
 ## Credits
 
