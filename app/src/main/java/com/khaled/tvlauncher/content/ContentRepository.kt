@@ -5,7 +5,8 @@ import com.khaled.tvlauncher.ui.theme.UI_V2
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Ayah(val text: String, val ref: String)
+/** [sura], [from], [to] locate the ayah(s) in the Quran (0 when unknown); the tafsir reader uses them. */
+data class Ayah(val text: String, val ref: String, val sura: Int = 0, val from: Int = 0, val to: Int = 0)
 
 /** Offline Arabic content, bundled in assets/ayat.json and assets/azkar.json. */
 class ContentRepository(private val context: Context) {
@@ -21,7 +22,7 @@ class ContentRepository(private val context: Context) {
         val ayatJson = JSONArray(read("ayat.json"))
         ayat = List(ayatJson.length()) {
             val o = ayatJson.getJSONObject(it)
-            Ayah(o.getString("t"), o.getString("r"))
+            Ayah(o.getString("t"), o.getString("r"), o.optInt("s"), o.optInt("a"), o.optInt("b"))
         }
         val azkar = JSONObject(read("azkar.json"))
         fun list(key: String): List<String> {

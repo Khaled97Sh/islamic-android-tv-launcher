@@ -21,11 +21,11 @@ object AutoChips {
     fun friday(now: ZonedDateTime): ChipInfo? {
         val date = now.toLocalDate()
         return when (date.dayOfWeek) {
-            DayOfWeek.THURSDAY -> ChipInfo("friday", "غداً", "يوم الجمعة", "تذكير بسورة الكهف")
+            DayOfWeek.THURSDAY -> ChipInfo("friday", "غداً", "يوم الجمعة", "تذكير بسورة الكهف · اضغط لتشغيلها")
             DayOfWeek.FRIDAY -> {
                 val dhuhr = PrayerTimeProvider.forDate(date)[1].at
                 val left = Duration.between(now.toInstant(), dhuhr)
-                if (left.isNegative || left.isZero) ChipInfo("friday", "جمعة", "مباركة", "سورة الكهف")
+                if (left.isNegative || left.isZero) ChipInfo("friday", "جمعة", "مباركة", "سورة الكهف · اضغط لتشغيلها")
                 else ChipInfo("friday", hmClock(left), "حتى صلاة الجمعة", clock12(dhuhr))
             }
             else -> null

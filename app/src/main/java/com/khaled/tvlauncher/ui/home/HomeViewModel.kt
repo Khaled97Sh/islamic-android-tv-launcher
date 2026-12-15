@@ -255,6 +255,24 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closePicker() { _picker.value = null }
 
+    private val _reader = MutableStateFlow<ReaderPage?>(null)
+    /** The text reader that is open (hadith + explanation, tafsir of the ayah on screen, sources, or a card's full text), else null. */
+    val reader: StateFlow<ReaderPage?> = _reader.asStateFlow()
+    private val _kahf = MutableStateFlow(false)
+    /** True while Surat al-Kahf (text + recitation) is open. */
+    val kahf: StateFlow<Boolean> = _kahf.asStateFlow()
+
+    fun openReader(kind: ReaderKind) {
+        _picker.value = null
+        if (kind == ReaderKind.KAHF) { _kahf.value = true; return }
+        _reader.value = readerPage(kind, widgetContent, _ayah.value, _now.value.toLocalDate())
+    }
+    fun openKahf() { _picker.value = null; _kahf.value = true }
+    fun closeReader() { _reader.value = null; _kahf.value = false }
+
+    /** The hadith card was clicked: open the hadith with its explanation. (Sunnah, dua and zikr have nothing more to show, so they are not clickable.) */
+    fun openWidget(id: String) { if (id == "hadith") openReader(ReaderKind.HADITH) }
+
     fun toggleApp(pkg: String) {
         val cur = apps.extras().toMutableList()
         if (!cur.remove(pkg)) cur.add(pkg)

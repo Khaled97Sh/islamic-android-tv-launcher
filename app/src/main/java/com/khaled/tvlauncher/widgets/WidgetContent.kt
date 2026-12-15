@@ -5,7 +5,12 @@ import java.time.LocalDate
 import org.json.JSONArray
 
 /** Offline content for the daily widgets (assets/asma.json, assets/duas.json; text copied from open datasets). */
-class WidgetContent(context: Context) {
+class WidgetContent(private val context: Context) {
+    /** Hadith of the day (HadeethEnc.com); loaded the first time it is needed, it is a 2 MB file. */
+    val hadith by lazy { com.khaled.tvlauncher.content.HadithLibrary(context) }
+    val tafsir by lazy { com.khaled.tvlauncher.content.TafsirLibrary(context) }
+    val kahf by lazy { com.khaled.tvlauncher.content.KahfText(context) }
+
     class Asma(val number: Int, val name: String)
     class Dua(val text: String, val source: String)
     class Sunnah(val text: String, val topic: String, val source: String)
