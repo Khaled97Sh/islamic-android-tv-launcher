@@ -6,6 +6,10 @@ A calm, Arabic-first home screen for Android TV / Google TV. It replaces the sto
 of prayer times, the next adhan, Hijri date, a daily ayah and dhikr, a scrolling azkar bar and rotating photos of historic
 mosques. Built with Kotlin and Jetpack Compose, designed for the remote (D-pad) and for RTL.
 
+![Islamic Tv Launcher promo](docs/media/promo.gif)
+
+With sound (Arabic voice): [watch the promo video](docs/media/promo.mp4).
+
 ![Home with all widgets](docs/screenshots/home-widgets.jpg)
 
 | | |
