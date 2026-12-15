@@ -205,7 +205,7 @@ Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). `main` is pro
 that the maintainer reviews before merge. Corrections to Arabic text (ayat, azkar, duas, hadith) are especially valued,
 please cite the source.
 
-## What's new (1.0.3)
+## What's new (1.0.4)
 
 - Hadith of the day widget (HadeethEnc.com) with a full-screen reader: explanation, lessons, grade and source.
 - Tafsir al-Muyassar of the ayah on screen: press OK on the ayah card.
